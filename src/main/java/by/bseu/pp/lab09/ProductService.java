@@ -12,17 +12,38 @@ public class ProductService {
  public List<ProductResponse> list(){return repository.findAll().stream().map(ProductResponse::from).toList();}
  @Transactional(readOnly=true)
  public ProductResponse get(long id){return ProductResponse.from(repository.findById(id).orElseThrow(()->new NotFoundException(id)));}
- public ProductResponse create(ProductRequest request){
-  // TODO 2: вставить товар; повтор SKU преобразовать в ConflictException.
-  throw new UnsupportedOperationException("TODO 2");
+ public ProductResponse create(ProductRequest request) {
+  try {
+   Product saved = repository.insert(request);
+   return ProductResponse.from(saved);
+  } catch (DuplicateKeyException e) {
+   throw new ConflictException("SKU уже используется: " + request.sku());
+  }
  }
- public ProductResponse update(long id,ProductRequest request){
-  // TODO 3: заменить все поля существующего товара; 404 при отсутствии, 409 при повторе SKU.
-  throw new UnsupportedOperationException("TODO 3");
+ public ProductResponse update(long id, ProductRequest request) {
+  try {
+   boolean updated = repository.update(id, request);
+   if (!updated) {
+    throw new NotFoundException(id);
+   }
+   return get(id);
+  } catch (DuplicateKeyException e) {
+   throw new ConflictException("SKU уже используется: " + request.sku());
+  }
  }
- public ProductResponse changeStock(long id,StockRequest request){
-  // TODO 4: товар должен существовать; delta != 0; итог 0..1000000, иначе ConflictException.
-  throw new UnsupportedOperationException("TODO 4");
+ public ProductResponse changeStock(long id, StockRequest request) {
+  get(id); // 404, если товара нет
+
+  if (request.delta() == 0) {
+   throw new ConflictException("Delta не может быть равен нулю");
+  }
+
+  boolean changed = repository.changeStock(id, request.delta());
+  if (!changed) {
+   throw new ConflictException("Недопустимый итоговый остаток");
+  }
+
+  return get(id);
  }
  public void delete(long id){if(!repository.delete(id))throw new NotFoundException(id);}
 }

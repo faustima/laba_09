@@ -12,19 +12,22 @@ public class ProductController {
  @GetMapping public List<ProductResponse> list(){return service.list();}
  @GetMapping("/{id}") public ProductResponse get(@PathVariable long id){return service.get(id);}
  @PostMapping(consumes=MediaType.APPLICATION_JSON_VALUE)
- public ResponseEntity<ProductResponse> create(@Valid @RequestBody ProductRequest request){
-  // TODO 5: service.create, статус 201, Location и DTO в теле.
-  throw new UnsupportedOperationException("TODO 5");
+ public ResponseEntity<ProductResponse> create(@Valid @RequestBody ProductRequest request) {
+  ProductResponse result = service.create(request);
+  URI location = URI.create("/api/products/" + result.id());
+  return ResponseEntity.created(location).body(result);
  }
  @PutMapping(value="/{id}",consumes=MediaType.APPLICATION_JSON_VALUE)
- public ResponseEntity<ProductResponse> update(@PathVariable long id,@Valid @RequestBody ProductRequest request){
-  // TODO 6: передать ID и DTO в Service, вернуть 200 и DTO.
-  throw new UnsupportedOperationException("TODO 6");
+ public ResponseEntity<ProductResponse> update(
+         @PathVariable long id,
+         @Valid @RequestBody ProductRequest request) {
+  return ResponseEntity.ok(service.update(id, request));
  }
  @PatchMapping(value="/{id}/stock",consumes=MediaType.APPLICATION_JSON_VALUE)
- public ResponseEntity<ProductResponse> changeStock(@PathVariable long id,@Valid @RequestBody StockRequest request){
-  // TODO 7: вызвать Service, вернуть 200 и DTO.
-  throw new UnsupportedOperationException("TODO 7");
+ public ResponseEntity<ProductResponse> changeStock(
+         @PathVariable long id,
+         @Valid @RequestBody StockRequest request) {
+  return ResponseEntity.ok(service.changeStock(id, request));
  }
  @DeleteMapping("/{id}") public ResponseEntity<Void> delete(@PathVariable long id){service.delete(id);return ResponseEntity.noContent().build();}
 }

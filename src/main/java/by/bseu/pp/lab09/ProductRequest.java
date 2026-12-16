@@ -1,9 +1,24 @@
 package by.bseu.pp.lab09;
 import java.math.BigDecimal;
 import jakarta.validation.constraints.*;
-// TODO 1: аннотации проверки всех полей запроса, по контракту README.
 public record ProductRequest(
- String sku,
- String name,
- BigDecimal price,
- Integer quantity) {}
+        @NotBlank
+        @Pattern(regexp = "[A-Z0-9-]{3,20}")
+        String sku,
+
+        @NotBlank
+        @Size(max = 100)
+        String name,
+
+        @NotNull
+        @DecimalMin("0.01")
+        @DecimalMax("99999999.99")
+        @Digits(integer = 8, fraction = 2)
+        BigDecimal price,
+
+        @NotNull
+        @Min(0)
+        @Max(1000000)
+        Integer quantity
+) {
+}

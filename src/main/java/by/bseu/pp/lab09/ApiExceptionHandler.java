@@ -5,22 +5,44 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.validation.FieldError;
 @RestControllerAdvice
 public class ApiExceptionHandler {
  @ExceptionHandler(NotFoundException.class)
- public ResponseEntity<ApiError> notFound(NotFoundException ex){
-  // TODO 8: 404 NOT_FOUND, сообщение исключения, пустая fieldErrors.
-  throw new UnsupportedOperationException("TODO 8");
+ public ResponseEntity<ApiError> notFound(NotFoundException ex) {
+  ApiError body = new ApiError(
+          HttpStatus.NOT_FOUND.value(),
+          "NOT_FOUND",
+          ex.getMessage(),
+          Map.of()
+  );
+  return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
  }
  @ExceptionHandler(ConflictException.class)
- public ResponseEntity<ApiError> conflict(ConflictException ex){
-  // TODO 9: 409 CONFLICT, сообщение исключения, пустая fieldErrors.
-  throw new UnsupportedOperationException("TODO 9");
+ public ResponseEntity<ApiError> conflict(ConflictException ex) {
+  ApiError body = new ApiError(
+          HttpStatus.CONFLICT.value(),
+          "CONFLICT",
+          ex.getMessage(),
+          Map.of()
+  );
+  return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
  }
  @ExceptionHandler(MethodArgumentNotValidException.class)
- public ResponseEntity<ApiError> validation(MethodArgumentNotValidException ex){
-  // TODO 10: 400 VALIDATION_ERROR, собрать ошибки полей; при нескольких ошибках оставить одну.
-  throw new UnsupportedOperationException("TODO 10");
+ public ResponseEntity<ApiError> validation(MethodArgumentNotValidException ex) {
+  Map<String, String> fieldErrors = new LinkedHashMap<>();
+
+  for (FieldError error : ex.getBindingResult().getFieldErrors()) {
+   fieldErrors.putIfAbsent(error.getField(), error.getDefaultMessage());
+  }
+
+  ApiError body = new ApiError(
+          HttpStatus.BAD_REQUEST.value(),
+          "VALIDATION_ERROR",
+          "Некорректные данные запроса",
+          fieldErrors
+  );
+  return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
  }
  @ExceptionHandler({HttpMessageNotReadableException.class,MethodArgumentTypeMismatchException.class})
  public ResponseEntity<ApiError> badRequest(Exception ex){
